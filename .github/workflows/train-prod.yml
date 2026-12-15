@@ -67,7 +67,8 @@ jobs:
 
       - name: Stream prod training job
         run: |
-          az ml job stream --name "${{ steps.train.outputs.job_name }}"
+          JOB_NAME="${{ steps.train.outputs.job_name }}"
+          while true; do S=$(az ml job show --name "$JOB_NAME" --query status -o tsv); echo "$S"; [ "$S" = "Completed" ] && break; ([ "$S" = "Failed" ] || [ "$S" = "Canceled" ]) && exit 1; sleep 15; done
 
       - name: Download prod training outputs
         id: download
